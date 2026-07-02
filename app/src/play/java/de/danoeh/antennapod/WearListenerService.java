@@ -46,9 +46,10 @@ public class WearListenerService extends WearableListenerService {
                 if (media == null) {
                     return;
                 }
+                String coverUrl = media.getItem() != null ? media.getItem().getImageLocation() : null;
                 if (!PlaybackService.isRunning) {
                     reply(sourceNodeId, WearDataPaths.NOW_PLAYING,
-                            WearSerializer.nowPlayingToBytes(media.getItem(), false));
+                            WearSerializer.nowPlayingToBytes(media.getItem(), false, coverUrl));
                     return;
                 }
                 PlaybackController.bindToMedia3Service(this, controller -> {
@@ -57,11 +58,17 @@ public class WearListenerService extends WearableListenerService {
                         media.setDuration((int) controller.getDuration());
                     }
                     reply(sourceNodeId, WearDataPaths.NOW_PLAYING,
-                            WearSerializer.nowPlayingToBytes(media.getItem(), true));
+                            WearSerializer.nowPlayingToBytes(media.getItem(), true, coverUrl));
                 });
                 break;
             case WearDataPaths.PAUSE:
                 PlaybackController.bindToMedia3Service(this, controller -> controller.pause());
+                break;
+            case WearDataPaths.SKIP_NEXT:
+                PlaybackController.bindToMedia3Service(this, controller -> controller.seekToNext());
+                break;
+            case WearDataPaths.SKIP_PREVIOUS:
+                PlaybackController.bindToMedia3Service(this, controller -> controller.seekToPrevious());
                 break;
             case WearDataPaths.QUEUE:
                 reply(sourceNodeId, path, WearSerializer.episodesToBytes(DBReader.getQueue()));
@@ -93,6 +100,13 @@ public class WearListenerService extends WearableListenerService {
                         reply(sourceNodeId, path, WearSerializer.episodesToBytes(feedItems));
                     } catch (NumberFormatException e) {
                         Log.w(TAG, "Ignoring malformed feed episodes path: " + path, e);
+                    }
+                } else if (path.startsWith(WearDataPaths.SEEK_TO_PREFIX)) {
+                    try {
+                        long positionMs = Long.parseLong(path.substring(WearDataPaths.SEEK_TO_PREFIX.length()));
+                        PlaybackController.bindToMedia3Service(this, controller -> controller.seekTo(positionMs));
+                    } catch (NumberFormatException e) {
+                        Log.w(TAG, "Ignoring malformed seek_to path: " + path, e);
                     }
                 } else if (path.startsWith(WearDataPaths.OPEN_ON_PHONE_PREFIX)) {
                     try {

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import coil.compose.AsyncImage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,6 +62,8 @@ class EpisodeDetailActivity : ComponentActivity() {
                     uiState = uiState,
                     onPlay = { viewModel.play() },
                     onPause = { viewModel.pause() },
+                    onSkipPrevious = { viewModel.skipPrevious() },
+                    onSkipNext = { viewModel.skipNext() },
                     onOpenOnPhone = { viewModel.openOnPhone() }
                 )
             }
@@ -76,6 +80,8 @@ fun EpisodeDetailScreen(
     uiState: EpisodeDetailUiState,
     onPlay: () -> Unit,
     onPause: () -> Unit,
+    onSkipPrevious: () -> Unit,
+    onSkipNext: () -> Unit,
     onOpenOnPhone: () -> Unit
 ) {
     val item = uiState.item
@@ -90,6 +96,16 @@ fun EpisodeDetailScreen(
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 32.dp),
             autoCentering = null
         ) {
+            if (uiState.coverUrl != null) {
+                item {
+                    AsyncImage(
+                        model = uiState.coverUrl,
+                        contentDescription = null,
+                        modifier = Modifier.size(80.dp)
+                    )
+                }
+            }
+
             item {
                 val dateStr = DateFormatter.formatAbbrev(LocalContext.current, item.getPubDate())
                 Text(
@@ -160,6 +176,24 @@ fun EpisodeDetailScreen(
                         text = stringResource(CommonR.string.wearos_play_on_phone),
                         iconRes = CommonR.drawable.ic_play_48dp_black,
                         onClick = onPlay
+                    )
+                }
+            }
+
+            if (uiState.isCurrentlyPlaying) {
+                item {
+                    ListItem(
+                        text = stringResource(CommonR.string.wearos_skip_previous),
+                        iconRes = CommonR.drawable.ic_chapter_prev,
+                        onClick = onSkipPrevious
+                    )
+                }
+
+                item {
+                    ListItem(
+                        text = stringResource(CommonR.string.skip_episode_label),
+                        iconRes = CommonR.drawable.ic_chapter_next,
+                        onClick = onSkipNext
                     )
                 }
             }

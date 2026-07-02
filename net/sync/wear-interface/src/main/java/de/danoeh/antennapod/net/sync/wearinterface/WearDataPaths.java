@@ -9,6 +9,9 @@ public final class WearDataPaths {
     public static final String PLAY_PREFIX = "/play/";
     public static final String NOW_PLAYING = "/now_playing";
     public static final String PAUSE = "/pause";
+    public static final String SKIP_NEXT = "/skip_next";
+    public static final String SKIP_PREVIOUS = "/skip_previous";
+    public static final String SEEK_TO_PREFIX = "/seek_to/";
     public static final String OPEN_ON_PHONE_PREFIX = "/open_on_phone/";
 
     public static String playPath(long itemId) {
@@ -21,6 +24,10 @@ public final class WearDataPaths {
 
     public static String feedEpisodesPath(long feedId) {
         return FEED_EPISODES_PREFIX + feedId;
+    }
+
+    public static String seekToPath(long positionMs) {
+        return SEEK_TO_PREFIX + positionMs;
     }
 
     private WearDataPaths() {

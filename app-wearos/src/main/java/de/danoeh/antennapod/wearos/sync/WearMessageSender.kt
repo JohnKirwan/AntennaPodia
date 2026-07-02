@@ -3,6 +3,7 @@ package de.danoeh.antennapod.wearos.sync
 import android.content.Context
 import android.util.Log
 import com.google.android.gms.wearable.Wearable
+import de.danoeh.antennapod.net.sync.wearinterface.WearDataPaths
 import kotlinx.coroutines.tasks.await
 
 object WearMessageSender {
@@ -20,4 +21,11 @@ object WearMessageSender {
             Log.e(TAG, "Failed to send message to phone", e)
         }
     }
+
+    suspend fun skipNext(context: Context) = send(context, WearDataPaths.SKIP_NEXT)
+
+    suspend fun skipPrevious(context: Context) = send(context, WearDataPaths.SKIP_PREVIOUS)
+
+    suspend fun seekTo(context: Context, positionMs: Long) =
+            send(context, WearDataPaths.seekToPath(positionMs))
 }
